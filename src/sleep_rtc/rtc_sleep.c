@@ -8,7 +8,7 @@
 #define RTC_LSB_MASK     ((uint32_t)0x0000FFFF)  /*!< RTC LSB Mask */
 #define PRLH_MSB_MASK    ((uint32_t)0x000F0000)  /*!< RTC Prescaler MSB Mask */
 
-#define     RTC_WAIT_LAST_WRITE()   while (!(RTC->CRL & RTC_FLAG_RTOFF))
+#define RTC_WAIT_LAST_WRITE()   while (!(RTC->CRL & RTC_FLAG_RTOFF))
 
 
 void rtc_init()
@@ -85,14 +85,9 @@ void rtc_init()
 
 void RTC_IRQHandler(void)
 {
-    /* Enter config mode */
-    RTC->CRL |= RTC_CRL_CNF;
-
     /* Clear pending alarm flag */
-    RTC->CRL &= (uint16_t)~RTC_FLAG_ALR;   
-     
-    /* Exit config mode */
-    RTC->CRL &= ~(uint16_t)RTC_CRL_CNF;
+    RTC->CRL &= (uint16_t)~RTC_FLAG_ALR;
+    RTC_WAIT_LAST_WRITE();
 
     /* Clear pending */
     EXTI->PR |= EXTI_Line17;
@@ -119,6 +114,9 @@ void RTCAlarm_IRQHandler(void)
 
 void enter_low_power(uint32_t sleep_time)
 {
+    /* SLEEPDEEP */
+    SCB->SCR |= SCB_SCR_SLEEPDEEP_Msk;
+
     /* Enter config mode */
     RTC->CRL |= RTC_CRL_CNF;
 
@@ -136,6 +134,8 @@ void enter_low_power(uint32_t sleep_time)
 
     /* Exit config mode */
     RTC->CRL &= ~(uint16_t)RTC_CRL_CNF;
+
+    RTC_WAIT_LAST_WRITE();
 
     /* Stop mode with sram reserved but pll and peripheral clock down. */
     PWR->CR |= PWR_CR_LPDS;
