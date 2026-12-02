@@ -1,5 +1,6 @@
 SRCS_C = \
-	watchpoint.c
+	watchpoint.c \
+	swo.c
 
 SUBSYSTEM = watchpoint
 

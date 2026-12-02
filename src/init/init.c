@@ -2,6 +2,7 @@
 #include "delay.h"
 #include "watchpoint.h"
 #include "rtc_sleep.h"
+#include "swo.h"
 
 uint32_t debug_var = 0x1;
 char debug_char = 'H';
@@ -10,7 +11,8 @@ int main(void)
 {
     uart_init();
     rtc_init();
-
+    swo_init();
+    swo_dwt();
 #if 0
     for(;;)
     {
@@ -43,5 +45,15 @@ int main(void)
         usart_tx_test();
     }
 #endif
+
+#if 0
+    for(;;)
+    {
+        delay_ms(10);
+        //__asm("nop");
+        swo_sendchar('U');
+    }
+#endif
+
     while(1);
 }
